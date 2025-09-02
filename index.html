@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Varun Masna - Product Manager Portfolio</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/emailjs-com@3/dist/email.min.js"></script>
+  <style>
+    body {
+      background: linear-gradient(to bottom, #0A192F, #0A192F);
+      color: #f1f5f9;
+      position: relative;
+      overflow-x: hidden;
+    }
+    .light body {
+      background: linear-gradient(to bottom, #f8fafc, #ffffff);
+      color: #0f172a;
+    }
+    
+    /* Interactive animated background */
+    .animated-bg {
+      position: fixed;
+      width: 100%;
+      height: 100%;
+      top: 0;
+      left: 0;
+      z-index: 0;
+      opacity: 0.4;
+      pointer-events: none;
+    }
+    
+    .gradient-orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(40px);
+      animation: float 20s infinite ease-in-out;
+    }
+    
+    .orb1 {
+      width: 300px;
+      height: 300px;
+      background: radial-gradient(circle, #14b8a6, transparent);
+      top: 10%;
+      left: 10%;
+      animation-delay: 0s;
+    }
+    
+    .orb2 {
+      width: 400px;
+      height: 400px;
+      background: radial-gradient(circle, #0891b2, transparent);
+      top: 60%;
+      right: 10%;
+      animation-delay: 5s;
+    }
+    
+    .orb3 {
+      width: 350px;
+      height: 350px;
+      background: radial-gradient(circle, #6366f1, transparent);
+      bottom: 10%;
+      left: 30%;
+      animation-delay: 10s;
+    }
+    
+    @keyframes float {
+      0%, 100% {
+        transform: translate(0, 0) scale(1);
+      }
+      25% {
+        transform: translate(30px, -30px) scale(1.1);
+      }
+      50% {
+        transform: translate(-20px, 20px) scale(0.9);
+      }
+      75% {
+        transform: translate(-30px, -10px) scale(1.05);
+      }
+    }
+    
+    /* Particle network effect */
+    #particles-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+    
+    /* Ensure content is above background */
+    header, section, footer {
+      position: relative;
+      z-index: 1;
+    }
+    
+    /* Hover effects */
+    .hover-glow {
+      transition: all 0.3s ease;
+    }
+    
+    .hover-glow:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 40px rgba(20, 184, 166, 0.3);
+    }
+  </style>
+  <script>
+    // Initialize EmailJS
+    (function(){
+      emailjs.init("l9ipja3lsABLhEdMR"); // Public Key
+    })();
+
+    function sendMail(event) {
+      event.preventDefault();
+      emailjs.sendForm('service_qh26dqg', 'template_0md3p3m', event.target)
+        .then(() => {
+          alert("Message sent successfully!");
+          event.target.reset();
+        }, (error) => {
+          alert("Failed to send message. Please try again. " + JSON.stringify(error));
+        });
+    }
+  </script>
+  <script>
+    // Particle Network Animation
+    document.addEventListener('DOMContentLoaded', function() {
+      const canvas = document.getElementById('particles-canvas');
+      const ctx = canvas.getContext('2d');
+      
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      
+      const particles = [];
+      const particleCount = 50;
+      const connectionDistance = 150;
+      const mouse = { x: null, y: null, radius: 150 };
+      
+      class Particle {
+        constructor() {
+          this.x = Math.random() * canvas.width;
+          this.y = Math.random() * canvas.height;
+          this.vx = (Math.random() - 0.5) * 0.5;
+          this.vy = (Math.random() - 0.5) * 0.5;
+          this.radius = Math.random() * 2 + 1;
+        }
+        
+        update() {
+          if (this.x > canvas.width || this.x < 0) this.vx = -this.vx;
+          if (this.y > canvas.height || this.y < 0) this.vy = -this.vy;
+          
+          // Mouse interaction
+          if (mouse.x != null && mouse.y != null) {
+            const dx = mouse.x - this.x;
+            const dy = mouse.y - this.y;
+            const distance = Math.sqrt(dx * dx + dy * dy);
+            
+            if (distance < mouse.radius) {
+              const forceDirectionX = dx / distance;
+              const forceDirectionY = dy / distance;
+              const force = (mouse.radius - distance) / mouse.radius;
+              const directionX = forceDirectionX * force * 2;
+              const directionY = forceDirectionY * force * 2;
+              
+              this.vx -= directionX * 0.02;
+              this.vy -= directionY * 0.02;
+            }
+          }
+          
+          this.x += this.vx;
+          this.y += this.vy;
+        }
+        
+        draw() {
+          ctx.beginPath();
+          ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(20, 184, 166, 0.5)';
+          ctx.fill();
+        }
+      }
+      
+      // Create particles
+      for (let i = 0; i < particleCount; i++) {
+        particles.push(new Particle());
+      }
+      
+      // Mouse move event
+      window.addEventListener('mousemove', (e) => {
+        mouse.x = e.x;
+        mouse.y = e.y;
+      });
+      
+      window.addEventListener('mouseout', () => {
+        mouse.x = null;
+        mouse.y = null;
+      });
+      
+      // Animation loop
+      function animate() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        
+        // Draw connections
+        for (let i = 0; i < particles.length; i++) {
+          for (let j = i + 1; j < particles.length; j++) {
+            const dx = particles[i].x - particles[j].x;
+            const dy = particles[i].y - particles[j].y;
+            const distance = Math.sqrt(dx * dx + dy * dy);
+            
+            if (distance < connectionDistance) {
+              ctx.beginPath();
+              ctx.moveTo(particles[i].x, particles[i].y);
+              ctx.lineTo(particles[j].x, particles[j].y);
+              ctx.strokeStyle = `rgba(20, 184, 166, ${0.2 * (1 - distance / connectionDistance)})`;
+              ctx.lineWidth = 0.5;
+              ctx.stroke();
+            }
+          }
+        }
+        
+        // Update and draw particles
+        particles.forEach(particle => {
+          particle.update();
+          particle.draw();
+        });
+        
+        requestAnimationFrame(animate);
+      }
+      
+      animate();
+      
+      // Resize canvas
+      window.addEventListener('resize', () => {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+      });
+    });
+    
+    // Smooth scrolling for navigation links
+    document.addEventListener('DOMContentLoaded', function() {
+      document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener('click', function (e) {
+          e.preventDefault();
+          const target = document.querySelector(this.getAttribute('href'));
+          if (target) {
+            target.scrollIntoView({
+              behavior: 'smooth',
+              block: 'start'
+            });
+          }
+        });
+      });
+      
+      // Highlight active section in navigation
+      const sections = document.querySelectorAll('section');
+      const navLinks = document.querySelectorAll('nav a');
+      
+      window.addEventListener('scroll', () => {
+        let current = '';
+        sections.forEach(section => {
+          const sectionTop = section.offsetTop;
+          const sectionHeight = section.clientHeight;
+          if (window.scrollY >= sectionTop - 100) {
+            current = section.getAttribute('id');
+          }
+        });
+        
+        navLinks.forEach(link => {
+          link.classList.remove('text-teal-400');
+          if (link.getAttribute('href').substring(1) === current) {
+            link.classList.add('text-teal-400');
+          }
+        });
+      });
+    });
+  </script>
+</head>
+<body class="min-h-screen text-slate-100">
+
+  <!-- Animated Background -->
+  <div class="animated-bg">
+    <div class="gradient-orb orb1"></div>
+    <div class="gradient-orb orb2"></div>
+    <div class="gradient-orb orb3"></div>
+  </div>
+  
+  <!-- Particle Network Canvas -->
+  <canvas id="particles-canvas"></canvas>
+
+  <!-- NAVBAR -->
+  <header class="fixed top-0 left-0 right-0 z-50 backdrop-blur border-b border-white/10 bg-slate-900/30">
+    <div class="mx-auto max-w-6xl px-4 py-3 flex items-center justify-between">
+      <a href="#home" class="flex items-center gap-2 font-semibold">
+        <div class="w-8 h-8 rounded-xl bg-teal-400"></div>
+        <span>Varun Masna</span>
+      </a>
+      <nav class="hidden md:flex items-center gap-6">
+        <a href="#home" class="text-sm hover:text-teal-400">Home</a>
+        <a href="#about" class="text-sm hover:text-teal-400">About</a>
+        <a href="#experience" class="text-sm hover:text-teal-400">Experience</a>
+        <a href="#projects" class="text-sm hover:text-teal-400">Projects</a>
+        <a href="#skills" class="text-sm hover:text-teal-400">Skills</a>
+        <a href="#contact" class="text-sm hover:text-teal-400">Contact</a>
+      </nav>
+      <button class="md:hidden">Menu</button>
+    </div>
+  </header>
+
+  <!-- HERO -->
+  <section id="home" class="pt-32">
+    <div class="mx-auto max-w-6xl px-4 grid md:grid-cols-2 gap-10 items-center">
+      <div>
+        <div class="text-sm text-teal-400 tracking-widest uppercase">Product Manager · Banking & Finance</div>
+        <h1 class="mt-2 text-3xl md:text-5xl font-bold leading-tight">
+          Fintech Product <span class="text-teal-400">Innovator</span>
+        </h1>
+        <div class="mt-3 text-slate-300">
+          Data-driven PM with deep fintech expertise across digital banking, payments, and investment platforms—delivering revenue growth and superior customer experiences.
+        </div>
+        <div class="mt-4 h-6 overflow-hidden text-sm text-slate-500">
+          8+ Years – Banking & Finance
+        </div>
+        <div class="mt-6 flex flex-wrap gap-3">
+          <a href="#projects"><button class="bg-teal-500 text-white px-4 py-2 rounded">View Portfolio</button></a>
+        </div>
+      </div>
+      <div class="justify-self-center">
+        <div class="relative">
+          <img src="https://i.postimg.cc/VLfMLqRD/temp-Imagea-R2-Syy.avif" alt="Varun Masna" class="w-56 h-56 md:w-64 md:h-64 rounded-3xl object-cover ring-4 ring-teal-300/40">
+          <div class="absolute -bottom-3 -right-3 bg-slate-800/80 backdrop-blur rounded-2xl px-4 py-2 flex items-center gap-2 border border-slate-700">
+            <span class="text-xs">Fintech Product SME</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ABOUT -->
+  <section id="about" class="py-16 md:py-24">
+    <div class="mx-auto max-w-6xl px-4 grid md:grid-cols-2 gap-10 items-start">
+      <div>
+        <h2 class="text-2xl md:text-3xl font-semibold">About</h2>
+        <p class="mt-4 text-slate-300 leading-relaxed">
+          8+ years as a Product Manager/Analyst across top US banks (JPMorgan Chase, Wells Fargo, Bank of America).
+          Expert in driving product strategy, roadmap development, and delivering customer-centric fintech solutions using Agile and data-driven approaches.
+        </p>
+        <ul class="mt-4 space-y-2 text-sm list-disc pl-5">
+          <li>Product Leadership: Roadmap, prioritization, go-to-market for digital banking products.</li>
+          <li>Analytics: A/B testing, KPIs, funnel optimization with tools like Amplitude, SQL, Tableau.</li>
+          <li>Customer Focus: Research, interviews, journey mapping, usability testing.</li>
+          <li>Domain: Digital payments, mobile banking, lending, compliance, embedded finance.</li>
+          <li>Tools: JIRA, Confluence, ProductPlan, Figma, Miro, Google Analytics, Looker, Power BI, MS Office Suite.</li>
+        </ul>
+      </div>
+      <div>
+        <h3 class="text-lg font-medium">Education</h3>
+        <div class="mt-4 grid gap-4">
+          <div class="border border-slate-800 p-4 flex items-center gap-4 rounded hover-glow">
+            <img src="https://i.postimg.cc/qqxn7cjr/UTA-LOgo.jpg" alt="UTA" class="w-12 h-12 rounded-xl object-cover bg-white p-1">
+            <div>
+              <div class="font-medium">The University of Texas at Arlington</div>
+              <div class="text-sm text-slate-500">M.S. – Business Analytics</div>
+              <div class="text-xs text-slate-400">Arlington, TX</div>
+            </div>
+          </div>
+          <div class="border border-slate-800 p-4 flex items-center gap-4 rounded hover-glow">
+            <img src="https://i.postimg.cc/ZYxypcxt/SRM-logo.png" alt="SRM" class="w-12 h-12 rounded-xl object-cover bg-white p-1">
+            <div>
+              <div class="font-medium">SRM University</div>
+              <div class="text-sm text-slate-500">Bachelor's of Technology</div>
+              <div class="text-xs text-slate-400">Chennai, India</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- EXPERIENCE -->
+  <section id="experience" class="py-16 md:py-24">
+    <div class="mx-auto max-w-6xl px-4">
+      <h2 class="text-2xl md:text-3xl font-semibold">Professional Experience</h2>
+      
+      <!-- JPMorgan Chase -->
+      <div class="mt-8 border-l-2 border-teal-400/30 pl-6">
+        <div class="relative -left-8 w-4 h-4 bg-teal-400 rounded-full border-4 border-slate-900"></div>
+        <div class="-mt-4">
+          <div class="flex items-center gap-3 flex-wrap">
+            <h3 class="text-xl font-semibold">JPMorgan Chase</h3>
+            <span class="px-3 py-1 bg-teal-900/30 text-teal-300 rounded-full text-xs">Product Manager</span>
+          </div>
+          <div class="mt-1 text-sm text-slate-400">San Francisco, CA | Feb 2022 – Present</div>
+          
+          <div class="mt-4 space-y-4">
+            <div class="bg-slate-800/30 rounded-lg p-4 hover:bg-slate-800/50 transition-all duration-300 cursor-pointer">
+              <h4 class="font-medium text-teal-300">Digital Fixed Income Trading Platform</h4>
+              <p class="mt-2 text-sm text-slate-300">Led product development for institutional trading platform enabling $2B+ monthly transaction volume.</p>
+              <ul class="mt-2 text-sm text-slate-400 space-y-1 list-disc pl-5">
+                <li>Developed 18-month product roadmap, achieving 40% platform adoption increase</li>
+                <li>Prioritized features using RICE framework, delivering 15+ high-impact features</li>
+                <li>Conducted 50+ customer interviews, reducing user drop-off by 25%</li>
+                <li>Defined 20+ REST APIs for embedded finance, increasing partner integrations by 60%</li>
+              </ul>
+            </div>
+            
+            <div class="bg-slate-800/30 rounded-lg p-4 hover:bg-slate-800/50 transition-all duration-300 cursor-pointer">
+              <h4 class="font-medium text-teal-300">Post-Acquisition Asset Management Integration</h4>
+              <p class="mt-2 text-sm text-slate-300">Drove product strategy for platform integration affecting $500M+ AUM with zero downtime.</p>
+              <ul class="mt-2 text-sm text-slate-400 space-y-1 list-disc pl-5">
+                <li>Managed 3 scrum teams using SAFe, improving sprint velocity by 20%</li>
+                <li>Executed 25+ A/B tests, achieving 18% improvement in activation rates</li>
+                <li>Secured $5M additional funding through C-suite stakeholder alignment</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Wells Fargo -->
+      <div class="mt-10 border-l-2 border-teal-400/30 pl-6">
+        <div class="relative -left-8 w-4 h-4 bg-teal-400 rounded-full border-4 border-slate-900"></div>
+        <div class="-mt-4">
+          <div class="flex items-center gap-3 flex-wrap">
+            <h3 class="text-xl font-semibold">Wells Fargo</h3>
+            <span class="px-3 py-1 bg-teal-900/30 text-teal-300 rounded-full text-xs">Product Manager</span>
+          </div>
+          <div class="mt-1 text-sm text-slate-400">Remote | Dec 2019 – Jan 2022</div>
+          
+          <div class="mt-4 space-y-4">
+            <div class="bg-slate-800/30 rounded-lg p-4">
+              <h4 class="font-medium text-teal-300">Mobile Banking Application Transformation</h4>
+              <p class="mt-2 text-sm text-slate-300">Owned product strategy for consumer mobile app serving 5M+ users with loan origination features.</p>
+              <ul class="mt-2 text-sm text-slate-400 space-y-1 list-disc pl-5">
+                <li>Improved app ratings from 3.2 to 4.5 stars through user feedback analysis</li>
+                <li>Generated $10M incremental revenue via 30% loan conversion increase</li>
+                <li>Redesigned onboarding flow, reducing drop-off by 40%</li>
+                <li>Launched 8 major features with 95% on-time delivery</li>
+              </ul>
+            </div>
+            
+            <div class="bg-slate-800/30 rounded-lg p-4">
+              <h4 class="font-medium text-teal-300">Digital Banking Web Platform Enhancement</h4>
+              <p class="mt-2 text-sm text-slate-300">Led initiatives modernizing web banking, achieving 45% digital adoption increase.</p>
+              <ul class="mt-2 text-sm text-slate-400 space-y-1 list-disc pl-5">
+                <li>Implemented analytics framework tracking 50+ product metrics</li>
+                <li>Established product ops processes reducing deployment time by 25%</li>
+                <li>Conducted research with 200+ customers to validate product-market fit</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Bank of America -->
+      <div class="mt-10 border-l-2 border-teal-400/30 pl-6">
+        <div class="relative -left-8 w-4 h-4 bg-teal-400 rounded-full border-4 border-slate-900"></div>
+        <div class="-mt-4">
+          <div class="flex items-center gap-3 flex-wrap">
+            <h3 class="text-xl font-semibold">Bank of America</h3>
+            <span class="px-3 py-1 bg-teal-900/30 text-teal-300 rounded-full text-xs">Product Analyst</span>
+          </div>
+          <div class="mt-1 text-sm text-slate-400">Remote | Jun 2017 – Dec 2019</div>
+          
+          <div class="mt-4">
+            <div class="bg-slate-800/30 rounded-lg p-4">
+              <h4 class="font-medium text-teal-300">Wealth Management Portal</h4>
+              <p class="mt-2 text-sm text-slate-300">Supported product management for portal serving high-net-worth clients with $1B+ AUM.</p>
+              <ul class="mt-2 text-sm text-slate-400 space-y-1 list-disc pl-5">
+                <li>Built dashboards enabling data-driven decisions, improving retention by 15%</li>
+                <li>Wrote 100+ user stories with clear acceptance criteria</li>
+                <li>Managed product backlog of 200+ items using value vs. effort framework</li>
+                <li>Facilitated agile ceremonies improving team velocity by 22%</li>
+                <li>Led UAT coordination reducing post-launch defects by 20%</li>
+                <li>Developed SQL queries identifying opportunities for 25% usage increase</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROJECTS -->
+  <section id="projects" class="py-16 md:py-24">
+    <div class="mx-auto max-w-6xl px-4">
+      <h2 class="text-2xl md:text-3xl font-semibold">Project Showcase</h2>
+      <div class="mt-8 grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+
+        <!-- Project 1 -->
+        <div class="rounded-2xl border border-slate-800 p-5 bg-slate-900/60 backdrop-blur-md shadow-sm hover-glow transition-all duration-300 hover:border-teal-400/50">
+          <div class="flex items-center justify-between">
+            <div class="text-xs uppercase tracking-wider text-slate-500">JPMorgan Chase · Capital Markets</div>
+            <span class="px-2.5 py-1 rounded-full text-xs bg-teal-900/40 text-teal-200">Case Study</span>
+          </div>
+          <h3 class="mt-2 text-lg font-semibold">Digital Fixed Income Trading Platform</h3>
+          <p class="mt-2 text-sm text-slate-500">Led full lifecycle delivery of a high-volume fixed income trading platform.</p>
+          <ul class="mt-2 text-sm list-disc pl-5 text-slate-400 space-y-1">
+            <li>Scaled to $2B+ monthly transaction volume.</li>
+            <li>Optimized UX, boosting adoption by 40%.</li>
+          </ul>
+          <div class="mt-3 flex flex-wrap gap-2">
+            <span class="px-2 py-1 rounded-full text-xs bg-slate-800 text-slate-200">JIRA</span>
+            <span class="px-2 py-1 rounded-full text-xs bg-slate-800 text-slate-200">SQL</span>
+            <span class="px-2 py-1 rounded-full text-xs bg-slate-800 text-slate-200">Tableau</span>
+            <span class="px-2 py-1 rounded-full text-xs bg-slate-800 text-slate-200">Power BI</span>
+          </div>
+        </div>
+
+        <!-- Project 2 -->
+        <div class="rounded-2xl border border-slate-800 p-5 bg-slate-900/60 backdrop-blur-md shadow-sm hover-glow transition-all duration-300 hover:border-teal-400/50">
+          <div class="flex items-center justify-between">
+            <div class="text-xs uppercase tracking-wider text-slate-500">Wells Fargo · Payments</div>
+            <span class="px-2.5 py-1 rounded-full text-xs bg-teal-900/40 text-teal-200">Product Launch</span>
+          </div>
+          <h3 class="mt-2 text-lg font-semibold">Digital Payments Orchestration</h3>
+          <p class="mt-2 text-sm text-slate-500">Delivered next-gen payments platform for retail and corporate users.</p>
+          <ul class="mt-2 text-sm list-disc pl-5 text-slate-400 space-y-1">
+            <li>Reduced payment failure rate by 25%.</li>
+            <li>Increased processing speed by 30%.</li>
+          </ul>
+          <div class="mt-3 flex flex-wrap gap-2">
+            <span class="px-2 py-1 rounded-full text-xs bg-slate-800 text-slate-200">Amplitude</span>
+            <span class="px-2 py-1 rounded-full text-xs bg-slate-800 text-slate-200">Mixpanel</span>
+            <span class="px-2 py-1 rounded-full text-xs bg-slate-800 text-slate-200">Alteryx</span>
+            <span class="px-2 py-1 rounded-full text-xs bg-slate-800 text-slate-200">Confluence</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- SKILLS -->
+  <section id="skills" class="py-16 md:py-24">
+    <div class="mx-auto max-w-6xl px-4">
+      <h2 class="text-2xl md:text-3xl font-semibold">Skills & Expertise</h2>
+      
+      <div class="mt-8 grid md:grid-cols-3 gap-6">
+        
+        <!-- Product Management -->
+        <div class="border border-slate-800 rounded-xl p-5 bg-slate-900/60">
+          <div class="flex items-center gap-2 mb-4">
+            <div class="w-10 h-10 bg-teal-500/20 rounded-lg flex items-center justify-center">
+              <span class="text-teal-400">📊</span>
+            </div>
+            <h3 class="font-semibold">Product Management</h3>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <span class="px-2 py-1 bg-slate-800 rounded text-xs">Product Strategy</span>
+            <span class="px-2 py-1 bg-slate-800 rounded text-xs">Roadmap Development</span>
+            <span class="px-2 py-1 bg-slate-800 rounded text-xs">Feature Prioritization</span>
+            <span class="px-2 py-1 bg-slate-800 rounded text-xs">User Stories</span>
+            <span class="px-2 py-1 bg-slate-800 rounded text-xs">A/B Testing</span>
+            <span class="px-2 py-1 bg-slate-800 rounded text-xs">Agile/Scrum</span>
+            <span class="px-2 py-1 bg-slate-800 rounded text-xs">SAFe</span>
+          </div>
+        </div>
+        
+        <!-- Analytics & Tools -->
+        <div class="border border-slate-800 rounded-xl p-5 bg-slate-900/60">
+          <div class="flex items-center gap-2 mb-4">
+            <div class="w-10 h-10 bg-teal-500/20 rounded-lg flex items-center justify-center">
+              <span class="text-teal-400">🔧</span>
+            </div>
+            <h3 class="font-semibold">Analytics & Tools</h3>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <span class="px-2 py-1 bg-slate-800 rounded text-xs">SQL</span>
+            <span class="px-2 py-1 bg-slate-800 rounded text-xs">Tableau</span>
+            <span class="px-2 py-1 bg-slate-800 rounded text-xs">Power BI</span>
+            <span class="px-2 py-1 bg-slate-800 rounded text-xs">Amplitude</span>
+            <span class="px-2 py-1 bg-slate-800 rounded text-xs">Mixpanel</span>
+            <span class="px-2 py-1 bg-slate-800 rounded text-xs">Google Analytics</span>
+            <span class="px-2 py-1 bg-slate-800 rounded text-xs">Looker</span>
+            <span class="px-2 py-1 bg-slate-800 rounded text-xs">JIRA</span>
+            <span class="px-2 py-1 bg-slate-800 rounded text-xs">Confluence</span>
+            <span class="px-2 py-1 bg-slate-800 rounded text-xs">Figma</span>
+          </div>
+        </div>
+        
+        <!-- Domain Expertise -->
+        <div class="border border-slate-800 rounded-xl p-5 bg-slate-900/60">
+          <div class="flex items-center gap-2 mb-4">
+            <div class="w-10 h-10 bg-teal-500/20 rounded-lg flex items-center justify-center">
+              <span class="text-teal-400">💳</span>
+            </div>
+            <h3 class="font-semibold">Fintech Domain</h3>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <span class="px-2 py-1 bg-slate-800 rounded text-xs">Digital Payments</span>
+            <span class="px-2 py-1 bg-slate-800 rounded text-xs">Mobile Banking</span>
+            <span class="px-2 py-1 bg-slate-800 rounded text-xs">Investment Platforms</span>
+            <span class="px-2 py-1 bg-slate-800 rounded text-xs">Lending Solutions</span>
+            <span class="px-2 py-1 bg-slate-800 rounded text-xs">Compliance</span>
+            <span class="px-2 py-1 bg-slate-800 rounded text-xs">Embedded Finance</span>
+            <span class="px-2 py-1 bg-slate-800 rounded text-xs">APIs</span>
+          </div>
+        </div>
+        
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <section id="contact" class="py-16 md:py-24">
+    <div class="mx-auto max-w-6xl px-4 grid md:grid-cols-2 gap-10 items-start">
+      <div>
+        <h2 class="text-2xl md:text-3xl font-semibold">Let's Connect</h2>
+        <p class="mt-2 text-slate-300">Open to Product Manager roles in Fintech & Banking.</p>
+        <form class="mt-6 grid gap-3" onsubmit="sendMail(event)">
+          <input type="text" name="from_name" placeholder="Your name" class="px-3 py-2 rounded-xl border border-slate-700 bg-slate-900" required>
+          <input type="email" name="from_email" placeholder="Email" class="px-3 py-2 rounded-xl border border-slate-700 bg-slate-900" required>
+          <textarea name="message" placeholder="Message" rows="5" class="px-3 py-2 rounded-xl border border-slate-700 bg-slate-900" required></textarea>
+          <button class="bg-teal-500 text-white px-4 py-2 rounded">Send</button>
+        </form>
+      </div>
+      <div>
+        <div class="space-y-3 text-sm">
+          <div class="flex items-center gap-2"><span>Email:</span> Varun4masna@gmail.com</div>
+          <div class="flex items-center gap-2"><span>Phone:</span> +1 (469) 938-0606</div>
+          <div class="flex items-center gap-2"><span>Location:</span> Dallas, TX</div>
+        </div>
+        <div class="mt-6 rounded-2xl overflow-hidden ring-1 ring-slate-800">
+          <iframe src="https://maps.google.com/maps?q=Dallas%2C%20TX&t=&z=11&ie=UTF8&iwloc=&output=embed" width="100%" height="240" loading="lazy" class="border-0"></iframe>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="py-10 text-center text-xs text-slate-500">
+    <div class="mx-auto max-w-6xl px-4">
+      © 2025 Varun Masna · Built with Tailwind & EmailJS · <a href="#home" class="hover:underline">Back to top</a>
+    </div>
+  </footer>
+
+</body>
+</html>
